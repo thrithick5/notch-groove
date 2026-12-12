@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>NotchGroove</string>
+    <key>CFBundleDisplayName</key>
+    <string>NotchGroove</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.notchgroove.app</string>
+    <key>CFBundleExecutable</key>
+    <string>NotchGroove</string>
+    <key>CFBundleIconFile</key>
+    <string>NotchGroove</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.4.0</string>
+    <key>CFBundleVersion</key>
+    <string>140</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.music</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSSupportsAutomaticGraphicsSwitching</key>
+    <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>NotchGroove — a record player for your Mac.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>NotchGroove reads what Spotify or Apple Music is playing, and controls playback, so the island and the lyrics can follow your music.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>NotchGroove shows a live mirror in the notch island. Images are never saved or sent anywhere.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>NotchGroove shows your upcoming calendar events on the notch island.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>NotchGroove shows your upcoming calendar events on the notch island.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>NotchGroove shows your AirPods in the island as they connect, with their battery.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>NotchGroove uses your approximate location for the six-hour weather forecast in the island.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>NotchGroove captures live system audio via ScreenCaptureKit to power real-time Beat Glow and Waveform lyrics. Audio is analyzed strictly in memory and never recorded or saved.</string>
+</dict>
+</plist>

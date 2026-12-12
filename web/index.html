@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotchGroove — a record player for your Mac</title>
+<meta name="description" content="NotchGroove brings Apple Music and Spotify to your MacBook notch, lock screen, and desktop with 14 kinetic lyric styles, ScreenCaptureKit Beat Glow, live wallpapers, and local privacy.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="assets/favicon.png">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img class="icon" src="assets/favicon.png" alt="NotchGroove icon">
+      <span>NotchGroove</span>
+    </a>
+    <div class="nav-links">
+      <a href="#meet">Highlights</a>
+      <a href="#island">Island</a>
+      <a href="#words">Lyrics</a>
+      <a href="#lock">Lock Screen</a>
+      <a href="#desktop">Desktop</a>
+      <a href="#everything">Everything</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-dark" href="download.html">Download</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><i class="live-dot"></i>Native SwiftUI &amp; AppKit · Apple Silicon · macOS 14+</div>
+    <h1>Lives in your notch.<br><em>Tuned to your music.</em></h1>
+    <p class="lede">
+      NotchGroove connects directly to Apple Music and Spotify on your Mac. Hover the notch to peek,
+      click anywhere inside to expand the player, watch lyrics scatter word by word in 14 styles,
+      spin a turntable on your desktop, and light your screen edges in time with the beat.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-dark btn-lg" href="download/NotchGroove.dmg" download>Download for Mac</a>
+      <a class="btn btn-outline btn-lg" href="#meet">Explore the highlights</a>
+    </div>
+    <p class="hero-note">Direct download · <b>NotchGroove.dmg (3.3 MB)</b> · Apple Music &amp; Spotify · Local-first privacy</p>
+
+    <div class="mac-stage-wrap">
+      <div class="mac-stage" id="mac-stage">
+        <div class="mac-chassis">
+          <div class="mac-screen">
+            <div class="hero-glow-rim" aria-hidden="true"></div>
+
+            <div class="mac-menubar">
+              <div class="mac-menubar-left">
+                <span></span><span>NotchGroove</span><span>Window</span>
+              </div>
+              <div class="mac-menubar-right">
+                <span>Wi‑Fi</span><span>100%</span><span>Sat 11:25 AM</span>
+              </div>
+            </div>
+
+            <!-- Interactive Hero Notch Island (click to open/collapse) -->
+            <div class="sim-island open" id="sim-island" role="button" tabindex="0" aria-label="Toggle Notch Island">
+              <div class="sim-island-top">
+                <span class="sim-island-pill">♪ Apple Music</span>
+                <span>AirPods · MET Norway</span>
+              </div>
+              <div class="sim-island-body">
+                <div class="sim-art"></div>
+                <div>
+                  <div class="sim-track-title">Midnight Groove</div>
+                  <div class="sim-track-sub">Evening Sessions · Live</div>
+                </div>
+                <div class="sim-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="sim-extra">
+                <div class="sim-controls"><span>♥</span><span>⏮</span><span>⏸</span><span>⏭</span></div>
+                <div class="sim-bar"><i></i></div>
+                <div class="sim-weather-badge">☀︎ 24° · Calendar · Tasks</div>
+              </div>
+            </div>
+
+            <!-- Screen Pane 1: Island -->
+            <div class="screen-pane active" data-screen-pane="island"></div>
+
+            <!-- Screen Pane 2: Lock Screen -->
+            <div class="screen-pane hero-lock" data-screen-pane="lock">
+              <div class="hero-lock-date">Saturday 12 December</div>
+              <div class="hero-lock-clock">11:25</div>
+              <div class="hero-lock-card">
+                <div class="hero-lock-card-top">
+                  <div class="hero-lock-mini-art"></div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700">Golden Hour</div>
+                    <div style="font-size:11px;opacity:.78">Nova Lane · MacBook Speakers</div>
+                  </div>
+                </div>
+                <div class="bar" style="margin-top:12px;height:3px;background:rgba(255,255,255,.28);border-radius:99px"><i style="display:block;width:44%;height:100%;background:#fff;border-radius:99px"></i></div>
+              </div>
+            </div>
+
+            <!-- Screen Pane 3: Desktop Turntable -->
+            <div class="screen-pane hero-desktop" data-screen-pane="desktop">
+              <div class="hero-tt-wrap">
+                <div class="tt">
+                  <div class="record"><div class="label-art"></div></div>
+                  <div class="tonearm"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Screen Pane 4: Kinetic Lyrics -->
+            <div class="screen-pane hero-lyrics" data-screen-pane="lyrics">
+              <div class="hero-lyrics-prev">Turn the lights</div>
+              <div class="hero-lyrics-main">morning ✦</div>
+              <div class="hero-lyrics-next">Let the music find the groove</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="switch-pills" role="tablist" aria-label="MacBook preview mode">
+          <button type="button" class="active" data-screen-tab="island" aria-pressed="true">Island</button>
+          <button type="button" data-screen-tab="lock" aria-pressed="false">Lock Screen</button>
+          <button type="button" data-screen-tab="desktop" aria-pressed="false">Desktop</button>
+          <button type="button" data-screen-tab="lyrics" aria-pressed="false">Lyrics</button>
+        </div>
+        <button type="button" class="glass-toggle" id="island-glass-toggle">Island Look: Matte Black</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HIGHLIGHTS (#meet) -->
+<section id="meet">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">The highlights</div>
+      <h2>Every surface, built <em>for how you listen.</em></h2>
+      <p class="sub">No Electron wrapper, no browser chrome, no tracking. Everything in NotchGroove runs natively on macOS using SwiftUI, AppKit, Core Animation, ScreenCaptureKit, and Accelerate DSP.</p>
+    </div>
+
+    <div class="highlights-grid">
+      <article class="hl-card span-7 reveal">
+        <div>
+          <span class="tag">Beat Glow · ScreenCaptureKit + Accelerate vDSP</span>
+          <h3>Screen edges that pulse to live audio — using true album colors.</h3>
+          <p class="sub" style="font-size:14.5px;margin-top:8px">
+            NotchGroove samples 24-bin sRGB palettes from your album art (keeping white, silver, and monochrome covers crisp silver-white instead of noisy yellow/green) and illuminates only while music is playing.
+            Choose <b>Screen Rim</b>, <b>Edges</b>, <b>Corners</b>, <b>Sides</b>, or <b>Island Rim</b>, and run it <b>Over All Apps</b> or <b>Desktop Only</b>.
+          </p>
+        </div>
+        <div class="glow-modes">
+          <button type="button" class="active" data-glow-btn="rim">Screen Rim</button>
+          <button type="button" data-glow-btn="edges">Edges</button>
+          <button type="button" data-glow-btn="corners">Corners</button>
+          <button type="button" data-glow-btn="sides">Sides</button>
+          <button type="button" data-glow-btn="island">Island Rim</button>
+        </div>
+        <div class="glow-screen-preview" id="glow-preview" data-mode="rim">
+          <div class="mini-screen-wallpaper" aria-hidden="true"></div>
+          <div class="mini-edge-beam" aria-hidden="true"></div>
+          <div class="mini-notch" aria-hidden="true"></div>
+          <div class="mini-player-mock">
+            <div class="mini-cover"></div>
+            <div class="mini-meta">
+              <div class="mini-song">Now Playing</div>
+              <div class="mini-sub" id="glow-caption">Screen Rim · Travelling light around all 4 edges</div>
+            </div>
+            <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="hl-card span-5 reveal">
+        <div>
+          <span class="tag">Focused Music Engine</span>
+          <h3>Apple Music &amp; Spotify — nothing else intruding.</h3>
+          <p class="sub" style="font-size:14.5px;margin-top:8px">
+            Pick Apple Music, Spotify, or both on first launch. NotchGroove remembers your connection across restarts,
+            keeps browser tabs like YouTube or Netflix out of the notch, preserves exact position when pausing, and controls play/pause, skip, seek, and favorites directly.
+          </p>
+        </div>
+        <div class="hl-stage hl-stage-light" style="flex-direction:column;gap:12px;align-items:stretch">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 14px;border-radius:12px;border:1px solid var(--line)">
+            <span style="font-weight:650;font-size:13.5px"> Music · Apple Music</span>
+            <span style="font-size:11px;font-weight:700;color:#16a34a">Connected</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 14px;border-radius:12px;border:1px solid var(--line)">
+            <span style="font-weight:650;font-size:13.5px">Spotify Desktop</span>
+            <span style="font-size:11px;font-weight:700;color:#16a34a">Auto-Detected</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-faint);text-align:center">Zero audio files stored or uploaded · Monotonic PlaybackClock</div>
+        </div>
+      </article>
+
+      <article class="hl-card span-6 reveal">
+        <div>
+          <span class="tag">Live Wallpaper Gallery &amp; Oil Paintings</span>
+          <h3>14 beat-reactive live scenes &amp; 90+ painted wallpapers.</h3>
+          <p class="sub" style="font-size:14.5px;margin-top:8px">
+            Run <b>Neon Sea</b>, <b>Vortex</b>, <b>School of Fish</b>, <b>Black Hole</b>, <b>Eclipse</b>, <b>Koi Pond</b>, <b>Kaleidoscope</b>, <b>Ink Bloom</b>, and 6 more live animated scenes that move gently when idle and swell on every beat — or browse 90+ high-resolution oil paintings in the Painted Gallery.
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span class="ver-pill">Neon Sea</span><span class="ver-pill">Glass Bust</span><span class="ver-pill">Vortex</span>
+          <span class="ver-pill">School of Fish</span><span class="ver-pill">Black Hole</span><span class="ver-pill">Eclipse</span>
+          <span class="ver-pill">Moon Sea</span><span class="ver-pill">Rain</span><span class="ver-pill">Meadow</span>
+          <span class="ver-pill">Vinyl</span><span class="ver-pill">Snow Night</span><span class="ver-pill">Koi Pond</span>
+          <span class="ver-pill">Kaleidoscope</span><span class="ver-pill">Ink Bloom</span>
+        </div>
+      </article>
+
+      <article class="hl-card span-6 reveal">
+        <div>
+          <span class="tag">Privacy-First Local Persistence</span>
+          <h3>Listening Diary, MET Norway Weather &amp; AirPods Status.</h3>
+          <p class="sub" style="font-size:14.5px;margin-top:8px">
+            Every track you play is logged strictly locally on your Mac with daily/weekly stats, top artists, search, and JSON/CSV export. Weather uses MET Norway (+ Open-Meteo fallback, no API key) via one-shot CoreLocation or city search, and Bluetooth headphone batteries appear only when macOS reports real levels.
+          </p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
+          <div style="background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:14px">
+            <div style="font-size:20px;font-weight:700">100%</div>
+            <div style="font-size:11px;color:var(--ink-dim)">Local Diary</div>
+          </div>
+          <div style="background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:14px">
+            <div style="font-size:20px;font-weight:700">6‑Hour</div>
+            <div style="font-size:11px;color:var(--ink-dim)">MET Norway</div>
+          </div>
+          <div style="background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:14px">
+            <div style="font-size:20px;font-weight:700">Real</div>
+            <div style="font-size:11px;color:var(--ink-dim)">Headphone %</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ISLAND SECTION -->
+<section id="island">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">The Notch &amp; Floating Island</div>
+      <h2>Hides in the notch. <em>Opens anywhere you click.</em></h2>
+      <p class="sub">Designed to look like an extension of macOS — pure matte black by default without border clutter, or switchable to translucent Liquid Glass in Settings.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <span class="tag">Natural Gestures</span>
+        <h3>Click anywhere, auto-close in 1s</h3>
+        <p>Hover to peek at the current track. Click anywhere inside the notch to open. Click outside across any active app — or move your cursor away for 1 second — and it folds right back.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">5 Utility Pages</span>
+        <h3>Swipe through your day</h3>
+        <p>Trackpad horizontal scroll or page dots switch between <b>Calendar</b>, <b>Weather</b> (6‑hour MET Norway forecast + highs/lows), <b>Notes</b>, <b>Timer</b> countdown, and <b>Tasks</b>.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">Matte or Liquid Glass</span>
+        <h3>Two refined island looks</h3>
+        <p>Keep the notch stealth matte black without any outline, or enable opt-in <b>Liquid Glass</b> with multi-layer blur, adjustable glass tint, corner radius, and drag-to-desktop artwork.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">Display Aware</span>
+        <h3>Notch, Pill &amp; Multi-Monitor</h3>
+        <p>Hugs the physical MacBook notch cleanly, switches to a floating pill below the menu bar on external or non-notch displays, and targets single or all monitors.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">Track Flip &amp; Devices</span>
+        <h3>Cover turns &amp; AirPods banners</h3>
+        <p>Every new song turns the mini cover cleanly in the idle notch, while AirPods and Bluetooth headphones announce real left/right/case battery levels as they connect.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">Native Controls</span>
+        <h3>Volume, Brightness &amp; Sliders</h3>
+        <p>Drag compact volume and brightness sliders inside the island (or enable the optional screen-edge HUD) backed by CoreAudio and native display controls.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- LYRICS ENGINE SECTION -->
+<section id="words">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Live Lyrics Engine · LRCLIB</div>
+      <h2>Every word, <em>fourteen kinetic ways.</em></h2>
+      <p class="sub">Fetches word-synced and line-synced lyrics from LRCLIB with local disk caching, complete customization (font, weight, size, scatter, rotation, spacing, speed, album or custom colors), and 14 distinct visual modes.</p>
+    </div>
+
+    <div class="lyrics-showcase reveal">
+      <div class="lyrics-canvas">
+        <!-- Stars View -->
+        <div data-lyric-view="stars" style="display:flex;width:100%;flex-direction:column;align-items:center">
+          <svg class="constellation-svg" viewBox="0 0 640 220" aria-label="Stars constellation lyrics preview">
+            <polyline points="75,62 158,48 228,96 292,135 376,74 446,56 540,95" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+            <line x1="75" y1="62" x2="292" y2="135" stroke="rgba(255,255,255,0.14)" stroke-width="0.9"/>
+            <line x1="228" y1="96" x2="446" y2="56" stroke="rgba(255,255,255,0.14)" stroke-width="0.9"/>
+            <circle cx="75" cy="62" r="2.8" fill="rgba(255,255,255,0.65)"/>
+            <circle cx="158" cy="48" r="2.8" fill="rgba(255,255,255,0.65)"/>
+            <circle cx="228" cy="96" r="2.8" fill="rgba(255,255,255,0.65)"/>
+            <circle cx="292" cy="135" r="2.8" fill="rgba(255,255,255,0.65)"/>
+            <circle cx="376" cy="74" r="2.8" fill="rgba(255,255,255,0.65)"/>
+            <circle cx="446" cy="56" r="2.8" fill="rgba(255,255,255,0.65)"/>
+            <!-- Active Reticle -->
+            <circle cx="540" cy="95" r="18" fill="none" stroke="rgba(124,179,255,0.75)" stroke-width="1.2"/>
+            <line x1="514" y1="95" x2="566" y2="95" stroke="rgba(124,179,255,0.45)" stroke-width="1"/>
+            <line x1="540" y1="69" x2="540" y2="121" stroke="rgba(124,179,255,0.45)" stroke-width="1"/>
+            <circle cx="540" cy="95" r="5" fill="#7cb3ff"/>
+            <text x="75" y="82" fill="rgba(255,255,255,0.58)" font-size="13" text-anchor="middle">Every</text>
+            <text x="158" y="34" fill="rgba(255,255,255,0.58)" font-size="13" text-anchor="middle">word</text>
+            <text x="228" y="116" fill="rgba(255,255,255,0.58)" font-size="13" text-anchor="middle">on</text>
+            <text x="292" y="156" fill="rgba(255,255,255,0.65)" font-size="14" text-anchor="middle">Turn</text>
+            <text x="376" y="56" fill="rgba(255,255,255,0.58)" font-size="13" text-anchor="middle">down</text>
+            <text x="446" y="40" fill="rgba(255,255,255,0.45)" font-size="13" text-anchor="middle">the</text>
+            <text x="540" y="146" fill="#7cb3ff" font-size="30" font-weight="800" text-anchor="middle">time</text>
+          </svg>
+        </div>
+
+        <!-- Lens View -->
+        <div data-lyric-view="lens" style="display:none" class="lens-demo">
+          <div class="lens-prev">Until</div>
+          <div class="lens-cur">morning ✦</div>
+          <div class="lens-next">Turn</div>
+        </div>
+
+        <!-- Big Words View -->
+        <div data-lyric-view="bigwords" style="display:none;flex-direction:column;align-items:center;gap:10px">
+          <div style="font-size:17px;color:rgba(255,255,255,.42)">the lights</div>
+          <div style="font-size:52px;font-weight:800;letter-spacing:-0.03em;color:#7cb3ff;text-shadow:0 0 36px rgba(124,179,255,.55);transform:translateX(12px) rotate(-2deg)">down ↓</div>
+          <div style="font-size:18px;font-style:italic;color:rgba(255,255,255,.68)">low</div>
+        </div>
+
+        <!-- Terminal View -->
+        <div data-lyric-view="terminal" style="display:none" class="term-demo">
+          <div>
+            <div class="muted-1">turn.the.lights.down.low</div>
+            <div class="muted-2">stay.until.the.morning.glows</div>
+            <div class="live">every word arrives<span class="cursor"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lyrics-controls-card">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:4px">Preview Key Styles</div>
+        <button type="button" class="style-btn active" data-lyric-style="stars"><span>Stars</span><span class="hint">Constellation map</span></button>
+        <button type="button" class="style-btn" data-lyric-style="lens"><span>Lens</span><span class="hint">Optical viewfinder</span></button>
+        <button type="button" class="style-btn" data-lyric-style="bigwords"><span>Big Words</span><span class="hint">2D scatter + icons</span></button>
+        <button type="button" class="style-btn" data-lyric-style="terminal"><span>Terminal</span><span class="hint">Monospace stream</span></button>
+        <p style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-dim)">
+          Plus <b>Lines</b>, <b>Chrome</b>, <b>Fly-Through</b>, <b>Tunnel</b>, <b>Spiral</b>, <b>Globe</b>, <b>Zoom</b>, <b>Waveform</b>, <b>Collage</b>, and <b>Wave</b> built right in — with an animated live preview inside Settings.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCK SCREEN SECTION -->
+<section id="lock">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Lock Screen Experience</div>
+      <h2>Glass player, Big Cover &amp; <em>7 clock faces on lock.</em></h2>
+      <p class="sub">Using SkyLight unmanaged lock-screen spaces (with CGShieldingWindowLevel fallback), NotchGroove presents your record player, Big Cover expansion, inline audio output picker, and synced lyrics while macOS keeps password and Touch ID login completely intact.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <span class="tag">Three Lock States</span>
+        <h3>Compact Player → Big Cover → Lyrics</h3>
+        <p>Start with a floating glass card + spinning vinyl, click once to expand into full-screen album artwork tinted to the cover, or click again for full-screen lyrics.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">7 Clock Faces</span>
+        <h3>Editorial, Glass, Mono &amp; more</h3>
+        <p>Pick from 7 custom clock typographies (`Glass`, `Editorial`, `Minimal`, `Mono`, `Heavy`, `Soft`, `Stereo`) with an optional frosted glass pill backdrop and live preview in Settings.</p>
+      </article>
+      <article class="card reveal">
+        <span class="tag">System Integrity</span>
+        <h3>Audio Output &amp; Safe Authentication</h3>
+        <p>First-mouse non-activating panels never steal keyboard focus from the password field, and an inline output selector lets you switch speakers/headphones directly on the card.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- DESKTOP SECTION -->
+<section id="desktop">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Desktop Visualizers</div>
+      <h2>Behind your windows: <em>Turntable, Sleeve, or Aura.</em></h2>
+      <p class="sub">Drag the album cover straight from the Notch Island onto your desktop — or toggle any style in Settings with display selection, scale, opacity, and free positioning.</p>
+    </div>
+    <div class="desktop-demo reveal">
+      <div class="demo">
+        <div class="tt">
+          <div class="record"><div class="label-art"></div></div>
+          <div class="tonearm"></div>
+        </div>
+        <div class="demo-label">Turntable</div>
+        <div class="demo-sub">Spins smoothly while playing and drops the tonearm gracefully to match playback state.</div>
+      </div>
+      <div class="demo">
+        <div class="sleeve"></div>
+        <div class="demo-label">Sleeve</div>
+        <div class="demo-sub">Animated vinyl record sliding cleanly out from behind the album sleeve with live track progress.</div>
+      </div>
+      <div class="demo">
+        <div class="aura">
+          <div class="art"></div>
+          <div class="aura-lines"><div></div><div></div><div></div></div>
+        </div>
+        <div class="demo-label">Aura</div>
+        <div class="demo-sub">Large album artwork paired with dynamic color bloom, transport controls, and synced lyrics alongside.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPLETE INVENTORY (#everything) -->
+<section id="everything">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Everything NotchGroove Does</div>
+      <h2>15 settings sections. <em>Every switch real.</em></h2>
+      <p class="sub">Zero fake toggles, zero telemetry, zero required accounts.</p>
+    </div>
+    <div class="grid-list reveal">
+      <div class="col-head">Music &amp; Island</div>
+      <div><h4>Apple Music &amp; Spotify</h4><p>Dedicated providers chosen on setup; never hijacked by browser video tabs.</p></div>
+      <div><h4>Matte &amp; Liquid Glass</h4><p>Matte Black notch by default or opt-in translucent Liquid Glass with custom tint.</p></div>
+      <div><h4>Click &amp; 1s Auto-Close</h4><p>Click anywhere on the notch to open; auto-closes on outside clicks or 1s pointer leave.</p></div>
+      <div><h4>AirPods &amp; Devices</h4><p>Instant connection banners showing real left, right, and case battery percentages.</p></div>
+
+      <div class="col-head">Visuals, Audio &amp; Wallpapers</div>
+      <div><h4>14 Kinetic Lyrics</h4><p>Stars, Lens, Big Words, Terminal, Chrome, Fly-Through, Tunnel, Spiral, Globe, Zoom, Waveform, Collage, Wave, Lines.</p></div>
+      <div><h4>5 Beat Glow Modes</h4><p>Screen Rim, Edges, Corners, Sides, and Island Rim driven by ScreenCaptureKit &amp; Accelerate.</p></div>
+      <div><h4>14 Live Wallpapers</h4><p>Moving GPU/CoreAnimation scenes that gently idle and react dynamically to beats.</p></div>
+      <div><h4>90+ Painted Wallpapers</h4><p>High-resolution Retina oil paintings with search, categories, favorites, and JSON packs.</p></div>
+
+      <div class="col-head">Lock Screen, Weather &amp; Privacy</div>
+      <div><h4>Lock Screen Overlay</h4><p>7 clock faces, Liquid/Frosted/Dark cards, Big Cover, Synced Lyrics, and output picker.</p></div>
+      <div><h4>MET Norway Weather</h4><p>Current temp, hi/lo, 6-hour forecast via CoreLocation or city search (no API key).</p></div>
+      <div><h4>Local Listening Diary</h4><p>Tracks history, duration, top artists/songs, search, and JSON/CSV export offline.</p></div>
+      <div><h4>Permissions &amp; Updates</h4><p>15 searchable Settings tabs, granular privacy dashboard, and built-in release checker.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="download-cta">
+  <div class="wrap">
+    <div class="cta reveal">
+      <div class="kicker">Ready for your Mac</div>
+      <h2>Every song, <em>as a record.</em></h2>
+      <p class="sub">Install NotchGroove in seconds from the disk image, connect Apple Music or Spotify, and make your notch come alive.</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark btn-lg" href="download/NotchGroove.dmg" download>Download NotchGroove.dmg</a>
+        <a class="btn btn-outline btn-lg" href="download.html">Installation guide</a>
+      </div>
+      <p class="hero-note" style="margin-bottom:0">3.3 MB · Apple silicon · macOS 14 or newer</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Questions &amp; Answers</div>
+      <h2>Good to know <em>before installing.</em></h2>
+    </div>
+    <div class="faq reveal">
+      <details open>
+        <summary>Which music apps does NotchGroove support?</summary>
+        <p>Apple Music and Spotify desktop apps on macOS. You choose your preferred player(s) during setup, and NotchGroove ignores browser tabs like YouTube or Netflix so your music experience stays clean.</p>
+      </details>
+      <details>
+        <summary>How does Lock Screen support work on macOS?</summary>
+        <p>Third-party macOS apps cannot alter Apple’s secure login window. NotchGroove uses SkyLight unmanaged lock-screen space presentation (with AppKit CGShieldingWindowLevel fallback) so the player, Big Cover, and lyrics appear seamlessly while Touch ID and password entry stay untouched.</p>
+      </details>
+      <details>
+        <summary>Does Beat Glow record or upload my audio?</summary>
+        <p>Never. When Beat Glow is enabled and music is playing, NotchGroove analyzes real-time PCM audio buffers locally in memory via ScreenCaptureKit and Apple Accelerate vDSP, then discards them immediately. When music is paused or stopped, Beat Glow turns off automatically.</p>
+      </details>
+      <details>
+        <summary>Does it work on Macs without a notch or with external monitors?</summary>
+        <p>Yes. Switch between Classic notch mode and Floating pill mode in Settings › Island, choose any connected monitor, or mirror across all displays.</p>
+      </details>
+      <details>
+        <summary>Where do lyrics and weather come from?</summary>
+        <p>Synchronized lyrics come from LRCLIB and are cached locally on your Mac. Weather comes from MET Norway (with Open-Meteo fallback, no API key required) using either one-shot CoreLocation or a city you pick manually.</p>
+      </details>
+      <details>
+        <summary>How is my privacy handled?</summary>
+        <p>There is no account, no telemetry, and no analytics. Your Listening Diary stays exclusively on your Mac (with JSON/CSV export), and system permissions are only requested when you turn on the corresponding feature.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="index.html">
+        <img class="icon" src="assets/favicon.png" alt="NotchGroove icon">
+        <span>NotchGroove</span>
+      </a>
+      <div class="foot-links">
+        <a href="download.html">Download</a>
+        <a href="#meet">Highlights</a>
+        <a href="#words">Lyrics</a>
+        <a href="#everything">Features</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+    <p class="foot-small">NotchGroove for macOS · Native SwiftUI, AppKit, Metal &amp; Accelerate.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
