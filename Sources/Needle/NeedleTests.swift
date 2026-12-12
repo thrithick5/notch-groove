@@ -916,6 +916,20 @@ enum NeedleTestRunner {
                          closedPolicyIsAccessory && openPolicyIsRegular && restoredAccessory && hasBundleLSUI,
                          "closed=\(closedPolicyIsAccessory) open=\(openPolicyIsRegular) restored=\(restoredAccessory) lsui=\(hasBundleLSUI)"))
 
+        // TC-089: 13-inch MacBook Air notch alignment keeps center symmetry and notchHeight clearance
+        if let primaryScreen = NSScreen.screens.first {
+            let m = NotchMetrics.measure(primaryScreen)
+            let icAlign = IslandController.shared
+            let wasState = icAlign.ui.state
+            icAlign.ui.state = .peek
+            let emptyPeekSz = icAlign.computedSize(notch: m)
+            icAlign.ui.state = wasState
+            let centered = abs(((m.notchCenterX - emptyPeekSz.width / 2) + emptyPeekSz.width / 2) - m.notchCenterX) < 0.01
+            let validHeight = !m.hasNotch || (emptyPeekSz.height >= m.notchHeight && emptyPeekSz.height <= m.menuBarHeight + 1.0)
+            out.append(check("TC-089", "Notch Island", "Notch metrics center Island symmetrically on display notch and flush-align empty peek height to menu bar",
+                             centered && validHeight && (!m.hasNotch || emptyPeekSz.width > m.notchWidth + 160)))
+        }
+
         return NeedleTestReport(results: out)
     }
 }

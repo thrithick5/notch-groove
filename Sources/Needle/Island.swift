@@ -8,21 +8,26 @@ struct NotchMetrics {
     var hasNotch: Bool
     var notchWidth: CGFloat
     var notchHeight: CGFloat
+    var menuBarHeight: CGFloat
     var notchCenterX: CGFloat
     var screen: NSScreen
 
     static func measure(_ screen: NSScreen) -> NotchMetrics {
         let inset = screen.safeAreaInsets.top
+        let visibleGap = max(0, screen.frame.maxY - screen.visibleFrame.maxY)
         if inset > 0.5, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
             let w = right.minX - left.maxX
             let center = (left.maxX + right.minX) / 2
+            let barH = visibleGap > 0.5 ? min(max(inset, visibleGap), inset + 4) : inset
             return NotchMetrics(hasNotch: true,
                                 notchWidth: max(w, 120),
                                 notchHeight: inset,
+                                menuBarHeight: barH,
                                 notchCenterX: center,
                                 screen: screen)
         }
-        return NotchMetrics(hasNotch: false, notchWidth: 0, notchHeight: 0, notchCenterX: screen.frame.midX, screen: screen)
+        let barH = visibleGap > 0.5 ? visibleGap : 28
+        return NotchMetrics(hasNotch: false, notchWidth: 0, notchHeight: 0, menuBarHeight: barH, notchCenterX: screen.frame.midX, screen: screen)
     }
 }
 
@@ -529,10 +534,11 @@ final class IslandController: NSObject {
         let scale = settings.islandScale
         let wScale = min(max(settings.islandWidthScale, 0.75), 1.5)
         let hScale = min(max(settings.islandHeightScale, 0.75), 1.5)
-        let topInset = max(notch.notchHeight, 32)
+        let topInset = max(notch.menuBarHeight, max(notch.notchHeight, 32))
+        let classicNotch = notch.hasNotch && settings.islandShape == 0
         switch ui.state {
         case .idle:
-            if notch.hasNotch {
+            if classicNotch {
                 // When nothing is playing, tuck completely inside/under the physical notch so nothing protrudes.
                 if model.track.isEmpty && !model.timerRunning {
                     return CGSize(
@@ -541,17 +547,25 @@ final class IslandController: NSObject {
                     )
                 }
                 return CGSize(
-                    width: max(notch.notchWidth + 24, (notch.notchWidth + 96) * wScale),
-                    height: max(notch.notchHeight, notch.notchHeight * hScale)
+                    width: max(notch.notchWidth + 48, (notch.notchWidth + 104) * wScale),
+                    height: max(notch.menuBarHeight, notch.notchHeight * hScale)
                 )
             }
             return CGSize(width: 210 * scale * wScale, height: 28 * scale * hScale)
         case .peek:
             let bannerBoost: CGFloat = ui.connectedHeadphoneBanner != nil ? 44 : 0
-            if notch.hasNotch {
+            if classicNotch {
+                if model.track.isEmpty && ui.connectedHeadphoneBanner == nil && !model.timerRunning {
+                    // Empty peek flanks the 13" physical notch flush with the menu bar using equal left & right wings.
+                    return CGSize(
+                        width: max(notch.notchWidth + 196, 424 * scale * wScale),
+                        height: max(notch.menuBarHeight, notch.notchHeight) * hScale
+                    )
+                }
+                // Playing peek or headphone banner provides a clean 42pt media row directly beneath notchHeight.
                 return CGSize(
-                    width: max(notch.notchWidth + 40, (356 + bannerBoost) * scale * wScale),
-                    height: (notch.notchHeight + (ui.connectedHeadphoneBanner != nil ? 20 : 12) * scale) * hScale
+                    width: max(notch.notchWidth + 150, (376 + bannerBoost) * scale * wScale),
+                    height: (notch.notchHeight + (ui.connectedHeadphoneBanner != nil ? 48 : 42) * scale) * hScale
                 )
             }
             return CGSize(
@@ -570,7 +584,7 @@ final class IslandController: NSObject {
             let bannerExtra: CGFloat = ui.connectedHeadphoneBanner != nil ? 28 : 0
             return CGSize(
                 width: 382 * scale * wScale,
-                height: (132 + sliderExtra + bannerExtra + (settings.islandShape == 0 ? topInset : 8)) * scale * hScale
+                height: (132 + sliderExtra + bannerExtra + (classicNotch ? topInset : 8)) * scale * hScale
             )
         }
     }
@@ -593,7 +607,8 @@ final class IslandController: NSObject {
             let sz = computedSize(notch: notch)
             let top = anchoredTop(for: screen, notch: notch)
             let rawX = notch.notchCenterX - sz.width / 2 + CGFloat(settings.islandPositionOffset)
-            let clampedX = min(max(rawX, screen.frame.minX + 8), screen.frame.maxX - sz.width - 8).rounded()
+            let clamped = min(max(rawX, screen.frame.minX + 8), screen.frame.maxX - sz.width - 8)
+            let clampedX = (clamped * 2.0).rounded() / 2.0
             let frame = NSRect(x: clampedX,
                                y: top - sz.height,
                                width: sz.width, height: sz.height)
@@ -852,30 +867,67 @@ struct IslandView: View {
 
     private func idle(size: CGSize) -> some View {
         let spinPlaying = model.track.isPlaying && !settings.effectiveReduceMotion
-        return HStack(spacing: 8) {
-            if !model.track.isEmpty {
-                Group {
-                    if settings.islandByNotch == 0 {
-                        IdleVinylThumb(playing: spinPlaying, art: model.track.artwork, tint: model.tint, diameter: 16)
-                    } else {
-                        ArtworkView(image: model.track.artwork, tint: model.tint)
-                            .frame(width: 16, height: 16)
-                            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        let wingInset = isClassicAttached && notch.hasNotch ? max((size.width - notch.notchWidth) / 2, 24) : 0
+        return Group {
+            if isClassicAttached && notch.hasNotch {
+                HStack(spacing: 0) {
+                    HStack {
+                        if !model.track.isEmpty {
+                            Group {
+                                if settings.islandByNotch == 0 {
+                                    IdleVinylThumb(playing: spinPlaying, art: model.track.artwork, tint: model.tint, diameter: 16)
+                                } else {
+                                    ArtworkView(image: model.track.artwork, tint: model.tint)
+                                        .frame(width: 16, height: 16)
+                                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                                }
+                            }
+                            .rotation3DEffect(.degrees(idleCoverFlip), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+                        }
+                    }
+                    .frame(width: wingInset, alignment: .center)
+
+                    Color.clear.frame(width: notch.notchWidth, height: size.height)
+
+                    HStack {
+                        if model.timerRunning {
+                            Text(Fmt.countdown(model.timerRemaining))
+                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(.orange)
+                        } else if !model.track.isEmpty {
+                            Waveform(active: spinPlaying, tint: .white.opacity(0.88))
+                                .frame(width: 22, height: 12)
+                        }
+                    }
+                    .frame(width: wingInset, alignment: .center)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    if !model.track.isEmpty {
+                        Group {
+                            if settings.islandByNotch == 0 {
+                                IdleVinylThumb(playing: spinPlaying, art: model.track.artwork, tint: model.tint, diameter: 16)
+                            } else {
+                                ArtworkView(image: model.track.artwork, tint: model.tint)
+                                    .frame(width: 16, height: 16)
+                                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            }
+                        }
+                        .rotation3DEffect(.degrees(idleCoverFlip), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+                    }
+                    Spacer(minLength: 8)
+                    if model.timerRunning {
+                        Text(Fmt.countdown(model.timerRemaining))
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(.orange)
+                    } else if !model.track.isEmpty {
+                        Waveform(active: spinPlaying, tint: .white.opacity(0.88))
+                            .frame(width: 22, height: 12)
                     }
                 }
-                .rotation3DEffect(.degrees(idleCoverFlip), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-            }
-            Spacer(minLength: 8)
-            if model.timerRunning {
-                Text(Fmt.countdown(model.timerRemaining))
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.orange)
-            } else if !model.track.isEmpty {
-                Waveform(active: spinPlaying, tint: .white.opacity(0.88))
-                    .frame(width: 22, height: 12)
+                .padding(.horizontal, 16)
             }
         }
-        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -883,78 +935,128 @@ struct IslandView: View {
 
     private func peek(size: CGSize) -> some View {
         let waveActive = model.track.isPlaying && !settings.effectiveReduceMotion
-        return HStack(spacing: 9) {
-            if let banner = ui.connectedHeadphoneBanner, settings.headphonesShowInIsland {
-                headphoneBannerRow(banner, compact: true)
-            } else if model.track.isEmpty {
-                Image(systemName: "opticaldisc")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.75))
+        let classicNotch = isClassicAttached && notch.hasNotch
+        let useNotchWings = classicNotch && model.track.isEmpty && ui.connectedHeadphoneBanner == nil && !model.timerRunning
 
-                Text("NotchGroove")
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.9))
+        return Group {
+            if useNotchWings {
+                HStack(spacing: 0) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "opticaldisc")
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.80))
 
-                Spacer(minLength: 4)
-                momentsPills(compact: true)
-
-                if MusicAccessModel.shared.music == .denied {
-                    Button("Allow Music") {
-                        MusicMonitor.shared.authorize(.music)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.mini)
-                } else if model.timerRunning {
-                    Text(Fmt.countdown(model.timerRemaining))
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(.orange)
-                } else if settings.islandShowsWeather && model.weather.valid {
-                    HStack(spacing: 4) {
-                        Image(systemName: WeatherIcon.symbol(model.weather.code))
-                            .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.78))
-                        Text("\(Int(model.weather.temp.rounded()))°")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.82))
-                    }
-                }
-            } else {
-                ArtworkView(image: model.track.artwork, tint: model.tint)
-                    .frame(width: max(20, size.height - 14), height: max(20, size.height - 14))
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 4) {
-                        Text(model.track.title)
+                        Text("NotchGroove")
                             .font(.system(size: 11.5, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.92))
                             .lineLimit(1)
-                        if model.track.isExplicit {
-                            explicitBadge
+                    }
+                    .padding(.leading, 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+
+                    Color.clear.frame(width: notch.notchWidth, height: size.height)
+
+                    HStack(spacing: 6) {
+                        momentsPills(compact: true)
+
+                        if MusicAccessModel.shared.music == .denied {
+                            Button("Allow Music") {
+                                MusicMonitor.shared.authorize(.music)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.mini)
+                        } else if settings.islandShowsWeather && model.weather.valid {
+                            HStack(spacing: 3.5) {
+                                Image(systemName: WeatherIcon.symbol(model.weather.code))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.white.opacity(0.82))
+                                Text("\(Int(model.weather.temp.rounded()))°")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.white.opacity(0.86))
+                            }
                         }
                     }
-                    if !model.track.artist.isEmpty {
-                        Text(model.track.artist)
-                            .font(.system(size: 10))
-                            .foregroundStyle(.white.opacity(0.55))
-                            .lineLimit(1)
+                    .padding(.trailing, 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                }
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: size.height, maxHeight: size.height, alignment: .center)
+            } else {
+                HStack(spacing: 9) {
+                    if let banner = ui.connectedHeadphoneBanner, settings.headphonesShowInIsland {
+                        headphoneBannerRow(banner, compact: true)
+                    } else if model.track.isEmpty {
+                        Image(systemName: "opticaldisc")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.75))
+
+                        Text("NotchGroove")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.9))
+
+                        Spacer(minLength: 4)
+                        momentsPills(compact: true)
+
+                        if MusicAccessModel.shared.music == .denied {
+                            Button("Allow Music") {
+                                MusicMonitor.shared.authorize(.music)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.mini)
+                        } else if model.timerRunning {
+                            Text(Fmt.countdown(model.timerRemaining))
+                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(.orange)
+                        } else if settings.islandShowsWeather && model.weather.valid {
+                            HStack(spacing: 4) {
+                                Image(systemName: WeatherIcon.symbol(model.weather.code))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.white.opacity(0.78))
+                                Text("\(Int(model.weather.temp.rounded()))°")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.white.opacity(0.82))
+                            }
+                        }
+                    } else {
+                        let artDim = min(28, max(22, size.height - (classicNotch ? notch.notchHeight + 14 : 14)))
+                        ArtworkView(image: model.track.artwork, tint: model.tint)
+                            .frame(width: artDim, height: artDim)
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack(spacing: 4) {
+                                Text(model.track.title)
+                                    .font(.system(size: 11.5, weight: .semibold))
+                                    .foregroundStyle(.white.opacity(0.92))
+                                    .lineLimit(1)
+                                if model.track.isExplicit {
+                                    explicitBadge
+                                }
+                            }
+                            if !model.track.artist.isEmpty {
+                                Text(model.track.artist)
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.white.opacity(0.55))
+                                    .lineLimit(1)
+                            }
+                        }
+                        Spacer(minLength: 4)
+                        momentsPills(compact: true)
+                        if model.timerRunning {
+                            Text(Fmt.countdown(model.timerRemaining))
+                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(.orange)
+                        } else {
+                            Waveform(active: waveActive, tint: .white.opacity(0.88))
+                                .frame(width: 34, height: 15)
+                        }
                     }
                 }
-                Spacer(minLength: 4)
-                momentsPills(compact: true)
-                if model.timerRunning {
-                    Text(Fmt.countdown(model.timerRemaining))
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(.orange)
-                } else {
-                    Waveform(active: waveActive, tint: .white.opacity(0.88))
-                        .frame(width: 34, height: 15)
-                }
+                .padding(.horizontal, classicNotch ? 20 : 12)
+                .padding(.top, classicNotch ? notch.notchHeight : 0)
+                .frame(maxWidth: .infinity, minHeight: size.height, maxHeight: size.height, alignment: .center)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.top, (notch.hasNotch && settings.islandShape == 0) ? notch.notchHeight : 0)
-        .frame(maxWidth: .infinity, minHeight: size.height, maxHeight: size.height, alignment: .center)
         .contentShape(Rectangle())
         .onTapGesture {
             IslandController.shared.open()
@@ -1099,8 +1201,8 @@ struct IslandView: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 12)
+        .padding(.horizontal, isClassicAttached && notch.hasNotch ? 22 : 16)
+        .padding(.top, isClassicAttached && notch.hasNotch ? 4 : 10)
         .padding(.bottom, 10)
     }
 
