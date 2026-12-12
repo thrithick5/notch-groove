@@ -294,13 +294,12 @@ final class IslandController: NSObject {
         var minY = CGFloat.greatestFiniteMagnitude
         for screen in targetScreens() {
             let notch = NotchMetrics.measure(screen)
-            let triggerW = notch.hasNotch ? max(notch.notchWidth + 28, 210) : 220 * settings.islandScale
-            let triggerH = notch.hasNotch ? max(notch.notchHeight, 32) + 12 : 42 * settings.islandScale
+            let triggerW = notch.hasNotch ? max(notch.notchWidth + 44, 224) : 240 * settings.islandScale
+            let triggerH = notch.hasNotch ? max(notch.notchHeight, 32) + 20 : 28
             let centerX = notch.notchCenterX + CGFloat(settings.islandPositionOffset)
-            let topY = anchoredTop(for: screen, notch: notch)
             let rect = NSRect(
                 x: centerX - triggerW / 2,
-                y: topY - triggerH,
+                y: screen.frame.maxY - triggerH,
                 width: triggerW,
                 height: triggerH + 4
             )
@@ -539,8 +538,8 @@ final class IslandController: NSObject {
         switch ui.state {
         case .idle:
             if classicNotch {
-                // When nothing is playing, tuck completely inside/under the physical notch so nothing protrudes.
-                if model.track.isEmpty && !model.timerRunning {
+                // Keep idle island tucked completely behind the physical MacBook notch until hovered.
+                if !model.timerRunning && ui.connectedHeadphoneBanner == nil {
                     return CGSize(
                         width: max(120, notch.notchWidth),
                         height: max(24, notch.notchHeight)
@@ -550,6 +549,10 @@ final class IslandController: NSObject {
                     width: max(notch.notchWidth + 48, (notch.notchWidth + 104) * wScale),
                     height: max(notch.menuBarHeight, notch.notchHeight * hScale)
                 )
+            }
+            // Non-notch / external monitors hide unobtrusively at 1pt height unless timer/banner active.
+            if !model.timerRunning && ui.connectedHeadphoneBanner == nil {
+                return CGSize(width: 210 * scale * wScale, height: 2)
             }
             return CGSize(width: 210 * scale * wScale, height: 28 * scale * hScale)
         case .peek:
@@ -603,7 +606,7 @@ final class IslandController: NSObject {
                 p.level = level
             }
             let notch = NotchMetrics.measure(screen)
-            let isTuckedEmpty = notch.hasNotch && ui.state == .idle && model.track.isEmpty && !model.timerRunning
+            let isHiddenIdle = ui.state == .idle && !model.timerRunning && ui.connectedHeadphoneBanner == nil
             let sz = computedSize(notch: notch)
             let top = anchoredTop(for: screen, notch: notch)
             let rawX = notch.notchCenterX - sz.width / 2 + CGFloat(settings.islandPositionOffset)
@@ -613,7 +616,8 @@ final class IslandController: NSObject {
                                y: top - sz.height,
                                width: sz.width, height: sz.height)
             p.hasShadow = false
-            let targetAlpha: CGFloat = isTuckedEmpty ? 0.001 : 1.0
+            p.ignoresMouseEvents = isHiddenIdle && !notch.hasNotch
+            let targetAlpha: CGFloat = isHiddenIdle ? (notch.hasNotch ? 0.001 : 0.0) : 1.0
             if p.frame == frame {
                 if abs(p.alphaValue - targetAlpha) > 0.01 {
                     p.alphaValue = targetAlpha
@@ -767,7 +771,7 @@ struct IslandView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let isTuckedEmpty = notch.hasNotch && ui.state == .idle && model.track.isEmpty && !model.timerRunning
+            let isTuckedEmpty = ui.state == .idle && !model.timerRunning && ui.connectedHeadphoneBanner == nil
             let useEars = isClassicAttached && !isTuckedEmpty
             let earR: CGFloat = ui.state == .idle ? 8 : 10
             let shape = IslandShape(topRadius: topCorner, bottomRadius: isTuckedEmpty ? 10 : bottomCorner, concaveEars: useEars, earRadius: earR)
@@ -1627,18 +1631,41 @@ struct IslandView: View {
                 Circle()
                     .fill(.white.opacity(0.06))
                 if camera.authState == .authorized && camera.hasCamera {
-                    CameraMirrorPreviewView(session: camera.session)
-                        .clipShape(Circle())
-                        .onAppear { camera.startSession() }
+                    if camera.isManuallyPaused {
+                        Button {
+                            camera.toggleManualPause()
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: "video.slash")
+                                    .font(.system(size: 16, weight: .light))
+                                    .foregroundStyle(.white.opacity(0.45))
+                                Text("Camera Off")
+                                    .font(.system(size: 8.5))
+                                    .foregroundStyle(.white.opacity(0.42))
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Button {
+                            camera.toggleManualPause()
+                        } label: {
+                            CameraMirrorPreviewView(camera: camera)
+                                .clipShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .onAppear {
+                            camera.startSession()
+                        }
+                    }
                 } else {
                     Button {
-                        camera.requestAccess()
+                        camera.toggleManualPause()
                     } label: {
                         VStack(spacing: 4) {
                             Image(systemName: camera.hasCamera ? "video" : "video.slash")
                                 .font(.system(size: 18, weight: .light))
                                 .foregroundStyle(.white.opacity(0.45))
-                            Text(camera.authState == .notDetermined && camera.hasCamera ? "Allow Camera" : "No Camera")
+                            Text(camera.authState == .notDetermined && camera.hasCamera ? "Allow Camera" : (camera.authState == .denied ? "Camera Denied" : "No Camera"))
                                 .font(.system(size: 8.5))
                                 .foregroundStyle(.white.opacity(0.38))
                         }

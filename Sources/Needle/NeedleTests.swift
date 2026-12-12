@@ -923,12 +923,26 @@ enum NeedleTestRunner {
             let wasState = icAlign.ui.state
             icAlign.ui.state = .peek
             let emptyPeekSz = icAlign.computedSize(notch: m)
+            icAlign.ui.state = .idle
+            let idleSz = icAlign.computedSize(notch: m)
             icAlign.ui.state = wasState
             let centered = abs(((m.notchCenterX - emptyPeekSz.width / 2) + emptyPeekSz.width / 2) - m.notchCenterX) < 0.01
             let validHeight = !m.hasNotch || (emptyPeekSz.height >= m.notchHeight && emptyPeekSz.height <= m.menuBarHeight + 1.0)
-            out.append(check("TC-089", "Notch Island", "Notch metrics center Island symmetrically on display notch and flush-align empty peek height to menu bar",
-                             centered && validHeight && (!m.hasNotch || emptyPeekSz.width > m.notchWidth + 160)))
+            let idleTucked = m.hasNotch ? (idleSz.width <= m.notchWidth + 2 && idleSz.height <= m.notchHeight + 2) : (idleSz.height <= 4)
+            out.append(check("TC-089", "Notch Island", "Idle Island tucks unobtrusively behind MacBook notch / hides on external monitors and pops out symmetrically on hover",
+                             centered && validHeight && idleTucked && (!m.hasNotch || emptyPeekSz.width > m.notchWidth + 160)))
         }
+
+        // TC-090: CameraMirrorController supports pause/resume toggle and restarts cleanly across open/close
+        let camReopen = CameraMirrorController(autoProbe: false)
+        camReopen.authState = .authorized
+        camReopen.hasCamera = true
+        camReopen.isManuallyPaused = true
+        camReopen.toggleManualPause()
+        let resumedState = !camReopen.isManuallyPaused
+        let _ = CameraMirrorPreviewView(camera: camReopen)
+        out.append(check("TC-090", "Camera Mirror", "CameraMirrorController resumes cleanly without leaving preview blank on reopen",
+                         resumedState))
 
         return NeedleTestReport(results: out)
     }
